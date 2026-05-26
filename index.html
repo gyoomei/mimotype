@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MiMoType — Kinetic Typography Animator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Nunito:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --font:'Nunito',system-ui,sans-serif;
+  --font-display:'Sora',system-ui,sans-serif;
+  --mono:'JetBrains Mono',monospace;
+  --bg:#08090a;--panel:#0f1012;--panel2:#16181c;--panel3:#1c1f24;
+  --text:#f0f0f5;--muted:#7a7a90;--muted2:#55556a;
+  --acc:#6366f1;--acc2:#8b5cf6;--acc3:#a78bfa;
+  --cyan:#06b6d4;--rose:#f472b6;--lime:#84cc16;--amber:#f59e0b;
+  --line:rgba(255,255,255,.06);--line2:rgba(255,255,255,.1);
+  --glass:rgba(15,16,18,.75);--glass2:rgba(22,24,28,.65);
+  --shadow:0 4px 24px rgba(0,0,0,.4);
+  --radius:12px;--radius2:8px;
+}
+[data-theme="light"]{
+  --bg:#f8f7f4;--panel:#ffffff;--panel2:#f2f0ec;--panel3:#e8e6e1;
+  --text:#0a0a14;--muted:#5a5a70;--muted2:#8a8a9a;
+  --acc:#4f46e5;--acc2:#7c3aed;--acc3:#6d28d9;
+  --line:rgba(0,0,0,.06);--line2:rgba(0,0,0,.1);
+  --glass:rgba(255,255,255,.8);--glass2:rgba(242,240,236,.7);
+  --shadow:0 4px 24px rgba(0,0,0,.08);
+}
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s}
+a{color:var(--acc);text-decoration:none}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:var(--glass);backdrop-filter:blur(20px) saturate(1.4);border-bottom:1px solid var(--line);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{font-family:var(--font-display);font-weight:800;font-size:1.1rem;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.nav-logo span{background:linear-gradient(135deg,var(--acc),var(--acc2),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-right{display:flex;align-items:center;gap:8px}
+.icon-btn{width:36px;height:36px;border-radius:var(--radius2);border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:all .2s}
+.icon-btn:hover{border-color:var(--acc);color:var(--acc);background:var(--panel2)}
+
+/* MAIN */
+main{max-width:1200px;margin:0 auto;padding:24px 20px 80px}
+
+/* HERO */
+.hero{text-align:center;padding:48px 0 32px}
+.hero h1{font-family:var(--font-display);font-size:clamp(2rem,5vw,3.2rem);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-bottom:12px}
+.hero h1 em{font-style:normal;background:linear-gradient(135deg,var(--acc),var(--acc2),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:var(--muted);font-size:1.05rem;max-width:560px;margin:0 auto}
+.pills{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px}
+.pill{font-size:.75rem;font-weight:600;padding:4px 12px;border-radius:99px;border:1px solid var(--line2);color:var(--muted);background:var(--panel)}
+
+/* LAYOUT */
+.workspace{display:grid;grid-template-columns:300px 1fr;gap:20px;margin-top:24px}
+@media(max-width:860px){.workspace{grid-template-columns:1fr}}
+
+/* SIDEBAR */
+.sidebar{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;transition:border-color .2s}
+.card:hover{border-color:var(--line2)}
+.card-title{font-family:var(--font-display);font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:12px}
+label{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin-bottom:6px}
+textarea,input[type="text"],input[type="number"],select{width:100%;padding:10px 12px;border-radius:var(--radius2);border:1px solid var(--line);background:var(--panel2);color:var(--text);font-family:var(--font);font-size:.9rem;transition:border-color .2s;outline:none}
+textarea:focus,input:focus,select:focus{border-color:var(--acc)}
+textarea{resize:vertical;min-height:80px}
+select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%237a7a90'%3E%path d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 20px;border-radius:var(--radius2);font-family:var(--font-display);font-weight:700;font-size:.85rem;cursor:pointer;border:none;transition:all .2s}
+.btn-primary{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;box-shadow:0 4px 16px rgba(99,102,241,.3)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(99,102,241,.4)}
+.btn-outline{background:transparent;border:1px solid var(--line2);color:var(--text)}
+.btn-outline:hover{border-color:var(--acc);color:var(--acc)}
+.btn-sm{padding:6px 14px;font-size:.78rem}
+.range-row{display:flex;align-items:center;gap:10px}
+.range-row input[type="range"]{flex:1;accent-color:var(--acc);height:4px}
+.range-val{font-family:var(--mono);font-size:.75rem;color:var(--muted);min-width:36px;text-align:right}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:4px 0}
+.toggle-row span{font-size:.85rem;color:var(--muted)}
+.toggle{position:relative;width:40px;height:22px;cursor:pointer}
+.toggle input{opacity:0;width:0;height:0}
+.toggle .slider{position:absolute;inset:0;background:var(--panel3);border-radius:99px;transition:.2s}
+.toggle .slider::before{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;background:var(--muted);border-radius:50%;transition:.2s}
+.toggle input:checked+.slider{background:var(--acc)}
+.toggle input:checked+.slider::before{transform:translateX(18px);background:#fff}
+.color-input{width:40px;height:32px;border:1px solid var(--line);border-radius:var(--radius2);cursor:pointer;padding:2px;background:var(--panel2)}
+
+/* ANIMATION GRID */
+.anim-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px}
+.anim-chip{padding:8px 6px;border-radius:var(--radius2);border:1px solid var(--line);background:var(--panel2);color:var(--muted);font-size:.75rem;font-weight:600;text-align:center;cursor:pointer;transition:all .2s;font-family:var(--font-display)}
+.anim-chip:hover{border-color:var(--acc);color:var(--acc)}
+.anim-chip.active{border-color:var(--acc);background:rgba(99,102,241,.1);color:var(--acc)}
+
+/* PREVIEW */
+.preview-area{display:flex;flex-direction:column;gap:16px}
+.preview-box{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);min-height:340px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:40px 24px}
+.preview-bg{position:absolute;inset:0;opacity:.04;background-image:radial-gradient(var(--muted2) 1px,transparent 1px);background-size:20px 20px;pointer-events:none}
+.preview-text{font-size:clamp(1.8rem,4vw,3rem);font-weight:800;font-family:var(--font-display);text-align:center;line-height:1.3;position:relative;z-index:1;perspective:600px}
+.preview-text .char{display:inline-block;will-change:transform,opacity}
+
+/* TOOLBAR */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.toolbar .btn{flex:none}
+
+/* CODE EXPORT */
+.code-panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;max-height:0;transition:max-height .4s ease}
+.code-panel.open{max-height:600px}
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--panel2);border-bottom:1px solid var(--line)}
+.code-header span{font-family:var(--mono);font-size:.75rem;color:var(--muted)}
+.code-body{padding:16px;overflow:auto;max-height:500px}
+.code-body pre{font-family:var(--mono);font-size:.78rem;line-height:1.6;color:var(--text);white-space:pre-wrap;word-break:break-all}
+
+/* FOOTER */
+footer{text-align:center;padding:40px 20px 32px;border-top:1px solid var(--line);margin-top:48px}
+footer p{color:var(--muted2);font-size:.8rem}
+footer a{color:var(--acc)}
+
+/* PARTICLES */
+.particles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.particles span{position:absolute;width:3px;height:3px;background:var(--acc);border-radius:50%;opacity:.15;animation:rise 12s linear infinite}
+@keyframes rise{0%{transform:translateY(100vh) scale(0);opacity:0}20%{opacity:.15}80%{opacity:.15}100%{transform:translateY(-10vh) scale(1);opacity:0}}
+
+/* ORBS */
+.orbs{position:fixed;inset:0;pointer-events:none;z-index:0}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.12;animation:drift 20s ease-in-out infinite alternate}
+.orb:nth-child(1){width:400px;height:400px;background:var(--acc);top:-10%;left:-5%;animation-delay:0s}
+.orb:nth-child(2){width:350px;height:350px;background:var(--cyan);bottom:-10%;right:-5%;animation-delay:-7s}
+.orb:nth-child(3){width:300px;height:300px;background:var(--acc2);top:40%;left:60%;animation-delay:-14s}
+@keyframes drift{0%{transform:translate(0,0)}100%{transform:translate(30px,-30px)}}
+
+/* ANIMATIONS */
+@keyframes wave{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+@keyframes bounce{0%,100%{transform:translateY(0) scaleY(1)}30%{transform:translateY(-30px) scaleY(1)}50%{transform:translateY(0) scaleY(.85) scaleX(1.1)}65%{transform:translateY(-10px) scaleY(1)}}
+@keyframes scramble{0%{transform:rotate(0) scale(1);opacity:1}25%{transform:rotate(90deg) scale(.5);opacity:.3}50%{transform:rotate(180deg) scale(0);opacity:0}75%{transform:rotate(270deg) scale(.5);opacity:.3}100%{transform:rotate(360deg) scale(1);opacity:1}}
+@keyframes glitch{0%,100%{transform:translate(0);filter:none}10%{transform:translate(-3px,2px);filter:hue-rotate(90deg)}20%{transform:translate(3px,-2px);filter:hue-rotate(180deg)}30%{transform:translate(0);filter:none}}
+@keyframes typewriter{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes slideUp{0%{opacity:0;transform:translateY(40px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes slideLeft{0%{opacity:0;transform:translateX(40px)}100%{opacity:1;transform:translateX(0)}}
+@keyframes rotateIn{0%{opacity:0;transform:rotate(-90deg) scale(.5)}100%{opacity:1;transform:rotate(0) scale(1)}}
+@keyframes flipIn{0%{opacity:0;transform:rotateX(90deg)}100%{opacity:1;transform:rotateX(0)}}
+@keyframes fadeScale{0%{opacity:0;transform:scale(0)}100%{opacity:1;transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}10%,30%,50%,70%,90%{transform:translateX(-4px)}20%,40%,60%,80%{transform:translateX(4px)}}
+@keyframes cascade{0%{opacity:0;transform:translateY(-20px) rotateX(40deg)}100%{opacity:1;transform:translateY(0) rotateX(0)}}
+
+/* PREFERS REDUCED MOTION */
+@media(prefers-reduced-motion:reduce){
+  .orb,.particles span{animation:none!important;opacity:.05!important}
+}
+
+/* STATUS BAR */
+.status{display:flex;align-items:center;gap:12px;padding:8px 16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);font-size:.78rem;color:var(--muted)}
+.status .dot{width:6px;height:6px;border-radius:50%;background:var(--lime);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+</style>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>">
+</head>
+<body>
+<div class="orbs"><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
+<div class="particles" id="particles"></div>
+
+<nav>
+  <div class="nav-logo">✨ <span>MiMoType</span></div>
+  <div class="nav-right">
+    <button class="icon-btn" id="themeBtn" title="Toggle theme">🌙</button>
+  </div>
+</nav>
+
+<main>
+  <div class="hero">
+    <h1>Kinetic <em>Typography</em> Animator</h1>
+    <p>Type your text, pick an animation, and watch letters come alive. Export as clean HTML/CSS code.</p>
+    <div class="pills">
+      <span class="pill">12 Animations</span>
+      <span class="pill">Live Preview</span>
+      <span class="pill">Export Code</span>
+      <span class="pill">Zero Dependencies</span>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="card">
+        <div class="card-title">✏️ Text</div>
+        <textarea id="textInput" placeholder="Type your text...">Hello World</textarea>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🎬 Animation</div>
+        <div class="anim-grid" id="animGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⚙️ Settings</div>
+        <label>Duration (ms)</label>
+        <div class="range-row">
+          <input type="range" id="durationRange" min="200" max="3000" value="800" step="100">
+          <span class="range-val" id="durationVal">800</span>
+        </div>
+        <label style="margin-top:12px">Stagger (ms)</label>
+        <div class="range-row">
+          <input type="range" id="staggerRange" min="0" max="200" value="50" step="10">
+          <span class="range-val" id="staggerVal">50</span>
+        </div>
+        <label style="margin-top:12px">Font Size</label>
+        <div class="range-row">
+          <input type="range" id="sizeRange" min="16" max="96" value="48" step="2">
+          <span class="range-val" id="sizeVal">48px</span>
+        </div>
+        <label style="margin-top:12px">Text Color</label>
+        <div class="row">
+          <input type="color" id="colorPicker" class="color-input" value="#6366f1">
+          <select id="colorPreset">
+            <option value="#6366f1">Indigo</option>
+            <option value="#f472b6">Rose</option>
+            <option value="#06b6d4">Cyan</option>
+            <option value="#84cc16">Lime</option>
+            <option value="#f59e0b">Amber</option>
+            <option value="#ef4444">Red</option>
+            <option value="#10b981">Emerald</option>
+            <option value="#f0f0f5">White</option>
+          </select>
+        </div>
+        <div style="margin-top:12px">
+          <div class="toggle-row">
+            <span>Loop</span>
+            <label class="toggle"><input type="checkbox" id="loopToggle"><span class="slider"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" style="width:100%" onclick="playAnim()">▶ Play Animation</button>
+      <button class="btn btn-outline" style="width:100%" onclick="exportCode()">{ } Export HTML/CSS</button>
+    </div>
+
+    <!-- PREVIEW -->
+    <div class="preview-area">
+      <div class="status">
+        <span class="dot"></span>
+        <span id="statusText">Ready — type text and pick an animation</span>
+      </div>
+      <div class="preview-box" id="previewBox">
+        <div class="preview-bg"></div>
+        <div class="preview-text" id="previewText">Hello World</div>
+      </div>
+      <div class="toolbar">
+        <button class="btn btn-outline btn-sm" onclick="playAnim()">↻ Replay</button>
+        <button class="btn btn-outline btn-sm" onclick="stopAnim()">■ Stop</button>
+        <button class="btn btn-outline btn-sm" onclick="randomAnim()">🎲 Random</button>
+        <button class="btn btn-outline btn-sm" onclick="cycleAll()">▶ Cycle All</button>
+      </div>
+      <div class="code-panel" id="codePanel">
+        <div class="code-header">
+          <span>Generated HTML + CSS</span>
+          <button class="btn btn-sm btn-outline" onclick="copyCode()">📋 Copy</button>
+        </div>
+        <div class="code-body"><pre id="codeOutput"></pre></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p>Built with 🧠 Xiaomi MiMo V2.5 · Submitted to <a href="https://mimo.xiaomi.com" target="_blank">MiMo 100T program</a></p>
+</footer>
+
+<script>
+// ===== CONFIG =====
+const ANIMS = [
+  {id:'wave',name:'Wave',desc:'Smooth vertical wave'},
+  {id:'bounce',name:'Bounce',desc:'Bouncy drop with squash'},
+  {id:'scramble',name:'Scramble',desc:'Spin and scale chaos'},
+  {id:'glitch',name:'Glitch',desc:'Digital distortion'},
+  {id:'typewriter',name:'Typewriter',desc:'Sequential fade-in'},
+  {id:'slideUp',name:'Slide Up',desc:'Rise from below'},
+  {id:'slideLeft',name:'Slide Left',desc:'Enter from right'},
+  {id:'rotateIn',name:'Rotate',desc:'Spin entrance'},
+  {id:'flipIn',name:'Flip',desc:'3D flip reveal'},
+  {id:'fadeScale',name:'Scale',desc:'Pop from center'},
+  {id:'shake',name:'Shake',desc:'Vibration effect'},
+  {id:'cascade',name:'Cascade',desc:'Waterfall entrance'}
+];
+
+// ===== STATE =====
+let state = {
+  anim: 'wave',
+  duration: 800,
+  stagger: 50,
+  fontSize: 48,
+  color: '#6366f1',
+  loop: false,
+  playing: false,
+  timer: null,
+  cycleTimer: null
+};
+
+// ===== INIT =====
+function init() {
+  // Build animation grid
+  const grid = document.getElementById('animGrid');
+  ANIMS.forEach(a => {
+    const chip = document.createElement('div');
+    chip.className = 'anim-chip' + (a.id === state.anim ? ' active' : '');
+    chip.textContent = a.name;
+    chip.dataset.id = a.id;
+    chip.title = a.desc;
+    chip.onclick = () => selectAnim(a.id);
+    grid.appendChild(chip);
+  });
+
+  // Particles
+  const p = document.getElementById('particles');
+  for (let i = 0; i < 12; i++) {
+    const s = document.createElement('span');
+    s.style.left = Math.random() * 100 + '%';
+    s.style.animationDelay = Math.random() * 12 + 's';
+    s.style.animationDuration = (10 + Math.random() * 8) + 's';
+    p.appendChild(s);
+  }
+
+  // Theme
+  const saved = localStorage.getItem('mimotype-theme');
+  if (saved) setTheme(saved);
+
+  // Bindings
+  document.getElementById('textInput').addEventListener('input', () => {
+    updatePreview();
+    setStatus('Text updated — click Play');
+  });
+  document.getElementById('durationRange').addEventListener('input', e => {
+    state.duration = +e.target.value;
+    document.getElementById('durationVal').textContent = state.duration;
+  });
+  document.getElementById('staggerRange').addEventListener('input', e => {
+    state.stagger = +e.target.value;
+    document.getElementById('staggerVal').textContent = state.stagger;
+  });
+  document.getElementById('sizeRange').addEventListener('input', e => {
+    state.fontSize = +e.target.value;
+    document.getElementById('sizeVal').textContent = state.fontSize + 'px';
+    updatePreview();
+  });
+  document.getElementById('colorPicker').addEventListener('input', e => {
+    state.color = e.target.value;
+    document.getElementById('colorPreset').value = e.target.value;
+    updatePreview();
+  });
+  document.getElementById('colorPreset').addEventListener('change', e => {
+    state.color = e.target.value;
+    document.getElementById('colorPicker').value = e.target.value;
+    updatePreview();
+  });
+  document.getElementById('loopToggle').addEventListener('change', e => {
+    state.loop = e.target.checked;
+  });
+  document.getElementById('themeBtn').onclick = () => {
+    const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    setTheme(t);
+  };
+
+  updatePreview();
+}
+
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  document.getElementById('themeBtn').textContent = t === 'dark' ? '🌙' : '☀️';
+  localStorage.setItem('mimotype-theme', t);
+}
+
+function setStatus(msg) {
+  document.getElementById('statusText').textContent = msg;
+}
+
+function selectAnim(id) {
+  state.anim = id;
+  document.querySelectorAll('.anim-chip').forEach(c => c.classList.toggle('active', c.dataset.id === id));
+  setStatus(`Selected: ${ANIMS.find(a=>a.id===id).name}`);
+  playAnim();
+}
+
+function getText() {
+  return document.getElementById('textInput').value || 'Hello World';
+}
+
+// ===== PREVIEW =====
+function updatePreview() {
+  const el = document.getElementById('previewText');
+  const text = getText();
+  el.style.fontSize = state.fontSize + 'px';
+  el.style.color = state.color;
+  el.innerHTML = '';
+  [...text].forEach((ch, i) => {
+    const span = document.createElement('span');
+    span.className = 'char';
+    span.textContent = ch === ' ' ? '\u00a0' : ch;
+    span.style.animationDelay = (i * state.stagger) + 'ms';
+    el.appendChild(span);
+  });
+}
+
+function playAnim() {
+  stopAnim();
+  updatePreview();
+  const chars = document.querySelectorAll('#previewText .char');
+  const animName = ANIMS.find(a => a.id === state.anim);
+  setStatus(`Playing: ${animName.name} (${state.duration}ms, stagger ${state.stagger}ms)`);
+
+  chars.forEach((ch, i) => {
+    ch.style.animation = 'none';
+    ch.offsetHeight; // reflow
+    ch.style.animation = `${state.anim} ${state.duration}ms ${i * state.stagger}ms both ease-out`;
+  });
+
+  state.playing = true;
+  const total = state.duration + (chars.length - 1) * state.stagger;
+  if (state.loop) {
+    state.timer = setTimeout(() => playAnim(), total + 400);
+  } else {
+    state.timer = setTimeout(() => {
+      state.playing = false;
+      setStatus('Animation complete — click Replay or pick another');
+    }, total);
+  }
+}
+
+function stopAnim() {
+  clearTimeout(state.timer);
+  clearTimeout(state.cycleTimer);
+  state.playing = false;
+  document.querySelectorAll('#previewText .char').forEach(ch => {
+    ch.style.animation = 'none';
+  });
+  setStatus('Stopped');
+}
+
+function randomAnim() {
+  const pick = ANIMS[Math.floor(Math.random() * ANIMS.length)];
+  selectAnim(pick.id);
+}
+
+function cycleAll() {
+  stopAnim();
+  let idx = 0;
+  function next() {
+    if (idx >= ANIMS.length) { setStatus('Cycle complete'); return; }
+    selectAnim(ANIMS[idx].id);
+    const total = state.duration + (getText().length - 1) * state.stagger;
+    idx++;
+    state.cycleTimer = setTimeout(next, total + 600);
+  }
+  next();
+}
+
+// ===== EXPORT =====
+function exportCode() {
+  const text = getText();
+  const chars = [...text].map(ch => ch === ' ' ? '&nbsp;' : ch);
+  const anim = state.anim;
+  const dur = state.duration;
+  const stagger = state.stagger;
+  const size = state.fontSize;
+  const color = state.color;
+
+  // Find the keyframes for this animation
+  const keyframeMap = {
+    wave: '@keyframes wave{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}',
+    bounce: '@keyframes bounce{0%,100%{transform:translateY(0) scaleY(1)}30%{transform:translateY(-30px) scaleY(1)}50%{transform:translateY(0) scaleY(.85) scaleX(1.1)}65%{transform:translateY(-10px) scaleY(1)}}',
+    scramble: '@keyframes scramble{0%{transform:rotate(0) scale(1);opacity:1}25%{transform:rotate(90deg) scale(.5);opacity:.3}50%{transform:rotate(180deg) scale(0);opacity:0}75%{transform:rotate(270deg) scale(.5);opacity:.3}100%{transform:rotate(360deg) scale(1);opacity:1}}',
+    glitch: '@keyframes glitch{0%,100%{transform:translate(0);filter:none}10%{transform:translate(-3px,2px);filter:hue-rotate(90deg)}20%{transform:translate(3px,-2px);filter:hue-rotate(180deg)}30%{transform:translate(0);filter:none}}',
+    typewriter: '@keyframes typewriter{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:translateY(0)}}',
+    slideUp: '@keyframes slideUp{0%{opacity:0;transform:translateY(40px)}100%{opacity:1;transform:translateY(0)}}',
+    slideLeft: '@keyframes slideLeft{0%{opacity:0;transform:translateX(40px)}100%{opacity:1;transform:translateX(0)}}',
+    rotateIn: '@keyframes rotateIn{0%{opacity:0;transform:rotate(-90deg) scale(.5)}100%{opacity:1;transform:rotate(0) scale(1)}}',
+    flipIn: '@keyframes flipIn{0%{opacity:0;transform:rotateX(90deg)}100%{opacity:1;transform:rotateX(0)}}',
+    fadeScale: '@keyframes fadeScale{0%{opacity:0;transform:scale(0)}100%{opacity:1;transform:scale(1)}}',
+    shake: '@keyframes shake{0%,100%{transform:translateX(0)}10%,30%,50%,70%,90%{transform:translateX(-4px)}20%,40%,60%,80%{transform:translateX(4px)}}',
+    cascade: '@keyframes cascade{0%{opacity:0;transform:translateY(-20px) rotateX(40deg)}100%{opacity:1;transform:translateY(0) rotateX(0)}}'
+  };
+
+  const html = `<!DOCTYPE html>
+<html>
+<head>
+<style>
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: #08090a;
+  margin: 0;
+}
+.text {
+  font-family: 'Sora', system-ui, sans-serif;
+  font-size: ${size}px;
+  font-weight: 800;
+  color: ${color};
+  text-align: center;
+  perspective: 600px;
+}
+.char {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+${keyframeMap[anim]}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="text">
+${chars.map((c, i) => `  <span class="char" style="animation:${anim} ${dur}ms ${i * stagger}ms both ease-out">${c}</span>`).join('\n')}
+</div>
+</body>
+</html>`;
+
+  document.getElementById('codeOutput').textContent = html;
+  document.getElementById('codePanel').classList.add('open');
+  setStatus('Code exported — copy and use anywhere');
+}
+
+function copyCode() {
+  const code = document.getElementById('codeOutput').textContent;
+  navigator.clipboard.writeText(code).then(() => {
+    const btn = document.querySelector('.code-header .btn');
+    const orig = btn.textContent;
+    btn.textContent = '✅ Copied!';
+    setTimeout(() => btn.textContent = orig, 2000);
+  });
+}
+
+// ===== BOOT =====
+init();
+</script>
+</body>
+</html>
